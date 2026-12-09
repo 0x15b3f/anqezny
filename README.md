@@ -142,3 +142,25 @@ php artisan test
 ورفض تأكيد كلمة المرور غير المطابق والكلمة الضعيفة.
 
 شُغّلت الاختبارات على SQLite وعلى MySQL 8.0.46 ونجحت في الاثنين.
+
+## قاعدة البيانات داخل الريبو
+
+- `database/anqezny_db.sql` — نسخة كاملة من قاعدة البيانات (كل الجداول + البيانات الجاهزة)، متاخدة بـ mysqldump من MySQL 8.
+- `database/seeded-database.sqlite` — نفس البيانات كملف SQLite جاهز للاستخدام فورًا.
+
+### استيراد على MySQL
+
+```bash
+mysql -u root -p -e "CREATE DATABASE anqezny_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mysql -u root -p anqezny_db < database/anqezny_db.sql
+```
+
+بعدها في `.env`: `DB_CONNECTION=mysql` و `DB_DATABASE=anqezny_db`.
+
+### تشغيل فوري على SQLite
+
+```bash
+cp database/seeded-database.sqlite database/database.sqlite
+```
+
+وفي `.env`: `DB_CONNECTION=sqlite` و `DB_DATABASE` مساره المطلق.
