@@ -13,6 +13,7 @@
 <label class="row" style="border:0;padding:0;font-size:11px"><span><input type="checkbox" name="remember" value="1" style="width:auto"> تذكرني</span></label>
 <button class="btn primary">دخول</button>
 <p>ليس لديك حساب؟ <a href="{{ route('register') }}">إنشاء حساب</a></p>
+<p><a href="{{ route('password.request') }}">نسيت كلمة المرور؟ استعدها من هنا</a></p>
 </form>
 </section>
 @endsection
