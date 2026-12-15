@@ -163,3 +163,30 @@ if (! function_exists('account_status_label')) {
         ][$status] ?? (string) $status;
     }
 }
+
+if (! function_exists('gps_point')) {
+    /** ينسّق إحداثيات GPS للعرض: 30.04440, 31.23570 — أو null لو لا يوجد موقع محفوظ */
+    function gps_point($latitude, $longitude): ?string
+    {
+        if ($latitude === null || $longitude === null || $latitude === '' || $longitude === '') {
+            return null;
+        }
+
+        return number_format((float) $latitude, 5, '.', '').', '.number_format((float) $longitude, 5, '.', '');
+    }
+}
+
+if (! function_exists('osm_url')) {
+    /** رابط الموقع على خريطة OpenStreetMap المفتوحة — بلا مفتاح API وبلا تكلفة */
+    function osm_url($latitude, $longitude, int $zoom = 17): ?string
+    {
+        if ($latitude === null || $longitude === null || $latitude === '' || $longitude === '') {
+            return null;
+        }
+
+        $lat = number_format((float) $latitude, 6, '.', '');
+        $lng = number_format((float) $longitude, 6, '.', '');
+
+        return 'https://www.openstreetmap.org/?mlat='.$lat.'&mlon='.$lng.'#map='.$zoom.'/'.$lat.'/'.$lng;
+    }
+}
