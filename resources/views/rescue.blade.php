@@ -1,6 +1,13 @@
 @extends('layouts.app')
 @section('title', 'إنقاذ الطريق')
 @section('page', 'rescue')
+@push('head')
+<link rel="stylesheet" href="{{ asset('assets/vendor/leaflet/leaflet.css') }}">
+@endpush
+@push('scripts')
+<script src="{{ asset('assets/vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ asset('assets/js/map-picker.js') }}"></script>
+@endpush
 @section('content')
 <section id="rescue">
 <div class="page-head"><span class="kicker">مساعدة الطريق</span><h1>عربيتك عطلت؟ ابدأ طلب المساعدة</h1><p>حدد المشكلة والموقع لمساعدة مقدم الخدمة على فهم احتياجك.</p></div>
@@ -22,9 +29,17 @@
 @error('details')<small class="field-error">{{ $message }}</small>@enderror
 <label>موقع السيارة<input name="location" id="rescueLocation" value="{{ old('location') }}" required placeholder="العنوان أو المنطقة"></label>
 @error('location')<small class="field-error">{{ $message }}</small>@enderror
+<div class="map-block">
+<div class="map-head"><b>موقعك على الخريطة</b><small>اضغط «تحديد موقعي الحالي» ليأخذ المتصفح إحداثيات GPS من جهازك، أو اضغط على الخريطة نفسها لتحريك الدبوس يدويًا.</small></div>
+<div id="rescueMap" class="map-canvas" data-icon-path="{{ asset('assets/vendor/leaflet/images') }}/"></div>
+<div class="map-foot">
+<button type="button" class="btn outline" id="getLocation">◎ تحديد موقعي الحالي</button>
+<span class="coords" id="locationCoords">{{ old('latitude') && old('longitude') ? old('latitude').', '.old('longitude') : 'لم يتم تحديد الموقع بعد' }}</span>
+</div>
+<small class="map-hint" id="locationStatus" role="status" aria-live="polite">الإحداثيات تُرسل مع الطلب، فيصل مقدم المساعدة إلى مكانك بدقة بدل الاعتماد على وصف العنوان.</small>
+</div>
 <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
 <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
-<button type="button" class="btn outline" id="getLocation">◎ تحديد موقعي الحالي</button>
 <button class="btn primary">إرسال طلب المساعدة</button>
 <small class="muted">يُسند الطلب تلقائيًا إلى مقدم مساعدة معتمد، وتتابع حالته من صفحة حجوزاتي.</small>
 </form>
