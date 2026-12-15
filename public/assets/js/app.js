@@ -35,24 +35,43 @@
     const locate = $('#getLocation');
     if (locate) {
       locate.addEventListener('click', () => {
-        if (!navigator.geolocation) return toast('المتصفح لا يدعم تحديد الموقع');
+        if (!navigator.geolocation) {
+          toast('المتصفح لا يدعم تحديد الموقع. اكتب العنوان يدويًا.');
+          return;
+        }
+        const original = locate.textContent;
         locate.disabled = true;
+        locate.textContent = 'جارٍ تحديد موقعك…';
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const lat = $('#latitude');
             const lng = $('#longitude');
             if (lat) lat.value = pos.coords.latitude.toFixed(7);
             if (lng) lng.value = pos.coords.longitude.toFixed(7);
-            const box = $('#rescueLocation');
-            if (box && !box.value.trim()) box.value = 'موقع GPS: ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+            // كما كان قبل التعديل: لو خانة العنوان فاضية تُملأ بالإحداثيات حتى لا يفشل التحقق من الحقل المطلوب
+            const address = $('#rescueLocation');
+            if (address && !address.value.trim()) {
+              address.value = 'موقع GPS: ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+            }
             locate.disabled = false;
+            locate.textContent = '◎ تحديث موقعي الحالي';
+            // الخريطة في map-picker.js تسمع هذا الحدث وترسم الدبوس في نفس المكان
+            document.dispatchEvent(new CustomEvent('anq:location', {
+              detail: { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy },
+            }));
             toast('تم تحديد موقعك الحالي');
           },
-          () => {
+          (err) => {
             locate.disabled = false;
-            toast('تعذر تحديد الموقع، اكتب العنوان يدويًا');
+            locate.textContent = original;
+            const reasons = {
+              1: 'المتصفح مش مسموح له بموقعك. اسمح بالوصول للموقع من إعدادات المتصفح ثم جرّب تاني، أو اكتب العنوان يدويًا.',
+              2: 'تعذر تحديد موقعك الآن (إشارة GPS ضعيفة). جرّب تاني أو اكتب العنوان يدويًا.',
+              3: 'تحديد الموقع أخد وقت أطول من المتوقع. جرّب تاني أو اكتب العنوان يدويًا.',
+            };
+            toast(reasons[err && err.code] || 'تعذر تحديد الموقع، اكتب العنوان يدويًا');
           },
-          { enableHighAccuracy: true, timeout: 8000 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       });
     }
