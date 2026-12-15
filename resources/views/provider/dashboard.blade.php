@@ -20,7 +20,7 @@
 <p class="empty">تظهر الطلبات بعد اعتماد الحساب.</p>
 @elseif($isRescue)
 @forelse($rescues as $rescue)
-<div class="row"><span><b>{{ $rescue->request_number }}</b> — {{ $rescue->issue_description }}<small>{{ $rescue->vehicle_type }} — {{ $rescue->location_text }} — {{ $rescue->customer?->full_name }}</small></span>
+<div class="row"><span><b>{{ $rescue->request_number }}</b> — {{ $rescue->issue_description }}<small>{{ $rescue->vehicle_type }} — {{ $rescue->location_text }} — {{ $rescue->customer?->full_name }}</small>@if(gps_point($rescue->latitude, $rescue->longitude))<span class="gps-line"><span class="coords">{{ gps_point($rescue->latitude, $rescue->longitude) }}</span><a class="map-link" href="{{ osm_url($rescue->latitude, $rescue->longitude) }}" target="_blank" rel="noopener">افتح الموقع على الخريطة ↗</a></span>@endif</span>
 <span class="row-actions"><span class="status">{{ rescue_status_label($rescue->request_status) }}</span>
 <form method="POST" action="{{ route('provider.rescues.status', $rescue) }}">@csrf<input type="hidden" name="status" value="accepted"><button class="btn outline small">قبول</button></form>
 <form method="POST" action="{{ route('provider.rescues.status', $rescue) }}">@csrf<input type="hidden" name="status" value="on_the_way"><button class="btn outline small">في الطريق</button></form>
