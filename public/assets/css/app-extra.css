@@ -32,3 +32,70 @@ table.simple th{color:var(--navy);font-size:11px}
 @media(max-width:900px){.dash-grid,.dash-grid.five{grid-template-columns:1fr 1fr}.filters{flex-wrap:wrap}}
 @media(max-width:680px){.user-chip{max-width:120px}.flash-ok,.flash-error{margin:14px 6%}}
 @media print{.topbar,footer,.head-actions,.tabs,.filters .btn{display:none!important}.panel{box-shadow:none}}
+
+
+/* ===== طبقة وضوح القراءة: أحجام خطوط أكبر وتباين أعلى =====
+   تُضاف هنا بدل تعديل style.css الأصلي، فيبقى تصميمه كما هو والتغيير سهل المراجعة والتراجع. */
+:root{--muted:#5a666f;--ink:#1c252c}
+body{font-size:15.5px;line-height:1.8;color:var(--ink)}
+.brand small{font-size:12px;margin-top:-4px}
+nav a{font-size:14px;color:#3f4c56}
+.btn{font-size:14px}
+.kicker{font-size:13.5px}
+.hero-text>p,.page-head p,.feature-band p{font-size:15.5px;line-height:2.05}
+.quick-stats b{font-size:13.5px}
+.quick-stats small{font-size:12px}
+.float b{font-size:13.5px}
+.float small{font-size:12px}
+.section-title p{font-size:13.5px}
+.service h3{font-size:16.5px}
+.service p{font-size:13.5px;min-height:60px}
+.service b{font-size:13.5px}
+.checks{font-size:14px}
+.filters label,.form-panel label,.reply-label{font-size:13.5px}
+input,select,textarea{font-size:14.5px;padding:12px}
+.muted,.results-heading small{font-size:12.5px}
+.result h3{font-size:16.5px}
+.result p{font-size:13.5px}
+.panel p{font-size:15px}
+.detail-tags span,.status{font-size:12.5px;color:#9a400a}
+.score{color:#a8670c}
+.bot,.user{font-size:14px}
+.quick button{font-size:12px;color:#8f3f0a}
+.chat-header small{font-size:12px}
+.dash b{font-size:13.5px}
+.dash small{font-size:12px}
+.tabs button{font-size:14px}
+.request-state{font-size:13.5px}
+.request-state span{color:#ffc79a}
+footer p,footer small{font-size:12.5px;color:#d3dade}
+#toast{font-size:13.5px}
+.user-chip{font-size:12.5px;color:#9a400a}
+.flash-ok,.flash-error{font-size:14px}
+.field-error{font-size:12.5px}
+.help{font-size:12.5px}
+.empty{font-size:13.5px}
+.row{font-size:14px}
+.row small{font-size:12px}
+.review-item{font-size:14px}
+.complaint-card{font-size:14px}
+.complaint-card small{font-size:12px}
+.admin-reply b{font-size:13.5px}
+table.simple{font-size:14px}
+table.simple th{font-size:12.5px}
+.head-actions .btn{font-size:12.5px}
+@media(max-width:680px){.head-actions .btn{font-size:12px}}
+
+/* ===== خريطة تحديد الموقع (Leaflet + OpenStreetMap، بدون أي مفتاح أو خدمة مدفوعة) ===== */
+.map-block{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fbfbfa;display:grid;gap:10px}
+.map-head b{display:block;font-size:14px;color:var(--navy)}
+.map-head small{display:block;font-size:12.5px;color:var(--muted);line-height:1.85;margin-top:3px}
+.map-canvas{height:270px;border-radius:12px;overflow:hidden;border:1px solid #dce1e3;background:#eef2f3;z-index:0}
+.map-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.map-hint{display:block;font-size:12.5px;color:var(--muted);line-height:1.85}
+.coords{font-size:12.5px;color:#1c252c;background:#eef2f3;border:1px solid #dce1e3;border-radius:8px;padding:6px 10px;direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+.gps-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.map-link{font-size:12.5px;font-weight:900;color:#8f3f0a;background:#fff0e5;border-radius:20px;padding:5px 11px;white-space:nowrap}
+.map-link:hover{background:#ffe3cd}
+.leaflet-container{font-family:Cairo,Arial,sans-serif}
+@media(max-width:680px){.map-canvas{height:230px}}
