@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset('assets/fonts/cairo.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/app-extra.css') }}">
+@stack('head')
 </head>
 <body data-page="@yield('page', 'home')">
 <header class="topbar">
@@ -50,5 +51,6 @@
 <div id="toast"></div>
 @if(session('status'))<script>window.__anqToast=@json(session('status'));</script>@endif
 <script src="{{ asset('assets/js/app.js') }}"></script>
+@stack('scripts')
 </body>
 </html>
