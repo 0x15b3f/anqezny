@@ -47,7 +47,7 @@
 @endforelse
 <h2 style="margin-top:18px">طلبات المساعدة</h2>
 @forelse($rescues as $rescue)
-<div class="row"><span>{{ $rescue->request_number }} — {{ $rescue->issue_description }} — {{ $rescue->location_text }}</span><span class="status">{{ rescue_status_label($rescue->request_status) }}</span></div>
+<div class="row"><span>{{ $rescue->request_number }} — {{ $rescue->issue_description }} — {{ $rescue->location_text }}@if(gps_point($rescue->latitude, $rescue->longitude))<span class="gps-line"><span class="coords">{{ gps_point($rescue->latitude, $rescue->longitude) }}</span><a class="map-link" href="{{ osm_url($rescue->latitude, $rescue->longitude) }}" target="_blank" rel="noopener">افتح الموقع على الخريطة ↗</a></span>@endif</span><span class="status">{{ rescue_status_label($rescue->request_status) }}</span></div>
 @empty
 <p class="empty">لا توجد طلبات مساعدة.</p>
 @endforelse
