@@ -25,7 +25,7 @@
 </div>
 <div id="myRescues" class="panel tab-content {{ $tab === 'rescues' ? '' : 'hidden' }}">
 @forelse($rescues as $rescue)
-<div class="row"><span><b>{{ $rescue->request_number }}</b> — {{ $rescue->issue_description }}<small>{{ $rescue->location_text }} — {{ ar_datetime($rescue->created_at) }}{{ $rescue->provider ? ' — '.$rescue->provider->business_name : '' }}</small></span><span class="status">{{ rescue_status_label($rescue->request_status) }}</span></div>
+<div class="row"><span><b>{{ $rescue->request_number }}</b> — {{ $rescue->issue_description }}<small>{{ $rescue->location_text }} — {{ ar_datetime($rescue->created_at) }}{{ $rescue->provider ? ' — '.$rescue->provider->business_name : '' }}</small>@if(gps_point($rescue->latitude, $rescue->longitude))<span class="gps-line"><span class="coords">{{ gps_point($rescue->latitude, $rescue->longitude) }}</span><a class="map-link" href="{{ osm_url($rescue->latitude, $rescue->longitude) }}" target="_blank" rel="noopener">موقعي على الخريطة ↗</a></span>@endif</span><span class="status">{{ rescue_status_label($rescue->request_status) }}</span></div>
 @empty
 <p class="empty">لا توجد طلبات مساعدة مسجلة. <a href="{{ route('rescue') }}">اطلب مساعدة على الطريق</a>.</p>
 @endforelse
