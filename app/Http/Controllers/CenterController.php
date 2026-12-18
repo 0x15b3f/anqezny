@@ -15,6 +15,13 @@ class CenterController extends Controller
         $area = trim((string) $request->query('area'));
         $car = trim((string) $request->query('car'));
 
+        // موقع الزائر يأتي من متصفحه (navigator.geolocation) كإحداثيين في الرابط.
+        // أي قيمة غير صالحة تُتجاهل وتُترك النتائج بترتيبها الافتراضي بدل إظهار خطأ.
+        $lat = $request->query('lat');
+        $lng = $request->query('lng');
+        $hasLocation = is_numeric($lat) && is_numeric($lng)
+            && abs((float) $lat) <= 90 && abs((float) $lng) <= 180;
+
         $providers = Provider::approved()->garage()
             ->with(['services', 'reviews'])
             ->when($type !== '', fn ($q) => $q->whereHas('services', fn ($s) => $s->where('service_name', 'like', "%{$type}%")
@@ -28,7 +35,35 @@ class CenterController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('centers.index', compact('providers', 'type', 'area', 'car'));
+        if ($hasLocation) {
+            $providers = $providers
+                ->each(fn (Provider $provider) => $provider->withDistanceFrom((float) $lat, (float) $lng))
+                ->sortBy(fn (Provider $provider) => $provider->distance_km ?? INF)
+                ->values();
+        }
+
+        // نقاط الخريطة: كل مركز له إحداثيات، مع رابطه ومسافته إن عُرف موقع الزائر.
+        $mapPoints = $providers
+            ->filter(fn (Provider $provider) => $provider->hasLocation())
+            ->map(fn (Provider $provider) => [
+                'name' => $provider->business_name,
+                'lat' => (float) $provider->latitude,
+                'lng' => (float) $provider->longitude,
+                'area' => $provider->area ?: $provider->governorate,
+                'url' => route('centers.show', $provider),
+                'distance' => $provider->distance_km ?? null,
+            ])->values();
+
+        return view('centers.index', [
+            'mapPoints' => $mapPoints,
+            'providers' => $providers,
+            'type' => $type,
+            'area' => $area,
+            'car' => $car,
+            'lat' => $hasLocation ? (float) $lat : null,
+            'lng' => $hasLocation ? (float) $lng : null,
+            'hasLocation' => $hasLocation,
+        ]);
     }
 
     public function show(Provider $center)
@@ -92,3 +127,4 @@ class CenterController extends Controller
             ->with('status', 'تم إرسال طلب الحجز رقم '.$booking->booking_number.' إلى '.$center->business_name.'.');
     }
 }
+
