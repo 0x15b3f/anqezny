@@ -99,3 +99,25 @@ table.simple th{font-size:12.5px}
 .map-link:hover{background:#ffe3cd}
 .leaflet-container{font-family:Cairo,Arial,sans-serif}
 @media(max-width:680px){.map-canvas{height:230px}}
+
+
+/* الموقع الجغرافي: فلتر الأقرب وشارة المسافة (شاشة مراكز الصيانة) */
+.nearby-status{display:block;font-size:12.5px;color:var(--muted);line-height:1.85;margin:-6px 8% 10px}
+.nearby-note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#1c252c;background:#eef7ef;border:1px solid #cfe6d3;border-radius:10px;padding:8px 12px;margin:0 8% 12px}
+.distance{display:inline-block;font-size:12px;font-weight:900;color:#0f5132;background:#e7f4ea;border-radius:20px;padding:3px 10px;margin-inline-start:6px}
+.result-location{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.result-location .coords{font-size:11.5px;padding:4px 8px}
+
+/* الخريطة: مراكز الصيانة + موقع الزائر (صفحة مراكز الصيانة) */
+.map-view{margin:0 8% 16px}
+.map-view-head b{display:block;font-size:15px;color:var(--navy)}
+.map-view-head small{display:block;font-size:12.5px;color:var(--muted);line-height:1.85;margin:2px 0 8px}
+.map-view-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;align-items:start}
+.map-view-grid>*{min-width:0}
+.map-canvas-wide{height:340px}
+.nearby-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:340px;overflow:auto}
+.nearby-list li{background:#fbfbfa;border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:grid;gap:2px}
+.nearby-list a{font-size:13.5px;font-weight:900;color:var(--navy)}
+.nearby-list small{font-size:12px;color:var(--muted)}
+@media(max-width:900px){.map-view-grid{grid-template-columns:1fr}.map-canvas-wide{height:280px}.nearby-list{max-height:none}}
+@media(max-width:680px){.map-view{margin:0 6% 14px}.nearby-note{margin:0 6% 10px}.nearby-status{margin:-6px 6% 10px}}
