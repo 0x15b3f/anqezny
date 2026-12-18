@@ -10,6 +10,7 @@ class Provider extends Model
     public $timestamps = false;
     protected $fillable = [
         'user_id', 'provider_type', 'business_name', 'governorate', 'area', 'address',
+        'latitude', 'longitude', 'location_precision',
         'phone', 'approval_status', 'service_radius_km',
     ];
 
@@ -65,5 +66,61 @@ class Provider extends Model
     public function serviceNames(): array
     {
         return $this->services->pluck('service_name')->all();
+    }
+
+    /** هل للمكان إحداثيات صالحة يمكن عرضها على الخريطة؟ */
+    public function hasLocation(): bool
+    {
+        return is_numeric($this->latitude) && is_numeric($this->longitude)
+            && abs((float) $this->latitude) <= 90 && abs((float) $this->longitude) <= 180;
+    }
+
+    /** المسافة بالكيلومترات بين المكان ونقطة يرسلها المتصفح (صيغة haversine). */
+    public function distanceKmFrom(float $lat, float $lng): ?float
+    {
+        if (! $this->hasLocation()) {
+            return null;
+        }
+
+        $placeLat = (float) $this->latitude;
+        $placeLng = (float) $this->longitude;
+        $dLat = deg2rad($placeLat - $lat);
+        $dLng = deg2rad($placeLng - $lng);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat)) * cos(deg2rad($placeLat)) * sin($dLng / 2) ** 2;
+        $a = min(1.0, max(0.0, $a));
+
+        return round(6371.0 * 2 * atan2(sqrt($a), sqrt(1 - $a)), 1);
+    }
+
+    /** يخزّن المسافة على الكائن نفسه ليعرضها القالب دون حسابها مرتين. */
+    public function withDistanceFrom(float $lat, float $lng): static
+    {
+        $this->distance_km = $this->distanceKmFrom($lat, $lng);
+
+        return $this;
+    }
+
+    public function mapUrl(): ?string
+    {
+        return $this->hasLocation() ? osm_url($this->latitude, $this->longitude) : null;
+    }
+
+    public function directionsUrl(): ?string
+    {
+        if (! $this->hasLocation()) {
+            return null;
+        }
+
+        $to = number_format((float) $this->latitude, 6, '.', '').','.number_format((float) $this->longitude, 6, '.', '');
+
+        return 'https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=;'.$to;
+    }
+
+    public function locationPrecisionLabel(): string
+    {
+        return $this->location_precision === 'exact'
+            ? 'موقع محدد بدقة من مقدم الخدمة'
+            : 'موقع تقريبي على مستوى الحي أو الشارع';
     }
 }
