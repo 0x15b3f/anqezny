@@ -48,34 +48,38 @@ class DatabaseSeeder extends Seeder
             ['make' => 'نيسان', 'model' => 'صني', 'year' => 2021]
         );
 
+        // إحداثيات الأماكن مأخوذة من خرائط OpenStreetMap المفتوحة على مستوى الحي أو الشارع
+        // المذكور في عنوان كل مركز (Nominatim / Overpass، ديسمبر ٢٠٢٦)، لأن هذه مراكز تجريبية
+        // وليست عناوين ميدانية موثّقة، فدقتها «تقريبية» ومعلَنة كذلك في الواجهة.
         $garages = [
             ['مركز أوتو كير', 'service_center', 'المنصورة', 'شارع الجيش', '01012345678', [
                 ['ميكانيكا', 250], ['كهرباء', 300], ['زيوت وفلاتر', 220],
-            ]],
+            ], [31.0371271, 31.3942917]],
             ['مركز المهندس لصيانة السيارات', 'service_center', 'حي الجامعة', 'شارع الجمهورية', '01123456789', [
                 ['ميكانيكا', 300], ['فرامل', 260],
-            ]],
+            ], [31.0418410, 31.3543664]],
             ['تاير بلس المنصورة', 'workshop', 'المشاية', 'المشاية السفلية', '01234567890', [
                 ['إطارات', 150], ['ترصيص', 120],
-            ]],
+            ], [31.0472786, 31.3687609]],
             ['كار إلكتريك', 'workshop', 'جديلة', 'جديلة', '01512345678', [
                 ['كهرباء', 200], ['بطاريات', 180],
-            ]],
+            ], [31.0594440, 31.4086110]],
             ['مركز الصفا', 'service_center', 'توريل', 'شارع قناة السويس', '01098765432', [
                 ['زيوت وفلاتر', 180], ['صيانة دورية', 240],
-            ]],
+            ], [31.0560892, 31.4042080]],
             ['ورشة النور', 'workshop', 'سندوب', 'سندوب', '01198765432', [
                 ['ميكانيكا عامة', 220], ['عفشة', 280],
-            ]],
+            ], [31.0228593, 31.3834904]],
         ];
 
         $providerModels = [];
-        foreach ($garages as $i => [$name, $type, $area, $address, $phone, $services]) {
+        foreach ($garages as $i => [$name, $type, $area, $address, $phone, $services, $coords]) {
             $user = $this->user($name, 'provider'.($i + 1).'@anqezny.local', $phone, 'active', 'provider');
             $provider = Provider::updateOrCreate(['user_id' => $user->id], [
                 'provider_type' => $type, 'business_name' => $name, 'governorate' => 'الدقهلية',
                 'area' => $area, 'address' => $address, 'phone' => $phone, 'approval_status' => 'approved',
                 'service_radius_km' => 15,
+                'latitude' => $coords[0], 'longitude' => $coords[1], 'location_precision' => 'approximate',
             ]);
             $providerModels[] = $provider;
             foreach ($services as [$serviceName, $price]) {
@@ -91,15 +95,16 @@ class DatabaseSeeder extends Seeder
             'provider_type' => 'rescue', 'business_name' => 'إنقاذ الدلتا لخدمات الطريق', 'governorate' => 'الدقهلية',
             'area' => 'المنصورة', 'address' => 'طريق المنصورة - طلخا', 'phone' => '01234567891',
             'approval_status' => 'approved', 'service_radius_km' => 40,
+            'latitude' => 31.0654327, 'longitude' => 31.3515501, 'location_precision' => 'approximate',
         ]);
 
         $suppliers = [
-            ['متجر قطع الغيار الحديثة', 'المنصورة', '01011112222', [
+            ['متجر قطع الغيار الحديثة', 'المنصورة', '01011112222', [31.0375660, 31.3864900], [
                 ['تيل فرامل أمامي', 'هيونداي', 'هيونداي إلنترا HD', 850, 'available'],
                 ['سير مجموعة', 'هيونداي', 'هيونداي إلنترا HD', 620, 'available'],
                 ['فلتر هواء', 'تويوتا', 'تويوتا كورولا', 260, 'limited'],
             ]],
-            ['مؤسسة الأمان لقطع الغيار', 'طلخا', '01033334444', [
+            ['مؤسسة الأمان لقطع الغيار', 'طلخا', '01033334444', [31.0522251, 31.3731608], [
                 ['فلتر زيت', 'هيونداي', 'هيونداي إلنترا / كيا سيراتو', 180, 'available'],
                 ['بطارية 70 أمبير', 'نيسان', 'نيسان صني / شيفروليه أوبترا', 2450, 'limited'],
                 ['طقم دبرياج', 'فيات', 'فيات تيبو', 3900, 'on_order'],
@@ -107,11 +112,12 @@ class DatabaseSeeder extends Seeder
         ];
 
         $partModels = [];
-        foreach ($suppliers as $i => [$business, $area, $phone, $parts]) {
+        foreach ($suppliers as $i => [$business, $area, $phone, $coords, $parts]) {
             $user = $this->user($business, 'supplier'.($i + 1).'@anqezny.local', $phone, 'active', 'provider');
             Provider::updateOrCreate(['user_id' => $user->id], [
                 'provider_type' => 'spare_parts', 'business_name' => $business, 'governorate' => 'الدقهلية',
                 'area' => $area, 'phone' => $phone, 'approval_status' => 'approved',
+                'latitude' => $coords[0], 'longitude' => $coords[1], 'location_precision' => 'approximate',
             ]);
             $supplier = PartSupplier::updateOrCreate(['user_id' => $user->id], [
                 'business_name' => $business, 'governorate' => 'الدقهلية', 'area' => $area,
@@ -211,3 +217,4 @@ class DatabaseSeeder extends Seeder
         return $user;
     }
 }
+
